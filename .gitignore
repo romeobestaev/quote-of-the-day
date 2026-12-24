@@ -1,0 +1,9 @@
+.env
+pb_data/
+worklab/
+node_modules/
+.cache/
+.test-runs/
+.artifacts/
+playwright-report/
+test-results/

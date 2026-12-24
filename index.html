@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цитата дня</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ink: #443e52;
+            --muted: #6e6879;
+            --lavender: #b9a8e0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Georgia, 'Times New Roman', serif;
+            background:
+                radial-gradient(
+                    120% 110% at 12% 8%,
+                    oklch(0.97 0.035 330) 0%,
+                    transparent 55%
+                ),
+                radial-gradient(
+                    130% 120% at 88% 12%,
+                    oklch(0.965 0.04 255) 0%,
+                    transparent 55%
+                ),
+                radial-gradient(
+                    140% 130% at 50% 105%,
+                    oklch(0.965 0.045 95) 0%,
+                    transparent 62%
+                ),
+                linear-gradient(
+                    180deg,
+                    oklch(0.985 0.014 310) 0%,
+                    oklch(0.972 0.026 260) 100%
+                );
+            color: var(--ink);
+        }
+
+        .card {
+            max-width: 896px;
+            width: 100%;
+            padding: 80px 24px;
+            text-align: center;
+        }
+
+        /* Появление: 1 секунда, подъём на 18 px */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .reveal.shown {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .mark {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 88px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--lavender);
+            height: 64px;
+            overflow: visible;
+        }
+
+        .quote {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(28px, 5.2vw, 60px);
+            font-weight: 500;
+            line-height: 1.375;
+            color: var(--ink);
+            margin-top: 24px;
+            transition-delay: 150ms;
+        }
+
+        .author {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 24px;
+            color: var(--muted);
+            margin-top: 32px;
+            transition-delay: 300ms;
+        }
+
+        @media (min-width: 640px) {
+            .card {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+            .mark {
+                font-size: 112px;
+                height: 80px;
+            }
+            .quote {
+                line-height: 1.25;
+                margin-top: 32px;
+            }
+            .author {
+                font-size: 18px;
+                line-height: 28px;
+                margin-top: 40px;
+            }
+        }
+
+        /* Информационная кнопка */
+        .info-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            color: var(--muted);
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .info-btn:hover {
+            background: rgba(185, 168, 224, 0.2);
+            color: var(--ink);
+        }
+
+        .info-btn:focus-visible {
+            outline: 2px solid var(--ink);
+            outline-offset: 4px;
+        }
+
+        .info-btn svg {
+            display: block;
+        }
+
+        @media (min-width: 640px) {
+            .info-btn {
+                top: 32px;
+                right: 32px;
+            }
+        }
+
+        /* Информационное окно */
+        .popover {
+            position: fixed;
+            top: 72px;
+            right: 20px;
+            width: 288px;
+            padding: 20px;
+            background: #ffffff;
+            border: 1px solid rgba(185, 168, 224, 0.45);
+            border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(68, 62, 82, 0.12);
+            text-align: left;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 10;
+        }
+
+        .popover.open {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .popover h2 {
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            color: var(--ink);
+        }
+
+        .popover .pop-date {
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 16px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .popover .pop-text {
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.625;
+            color: var(--muted);
+            margin-top: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .popover {
+                top: 84px;
+                right: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="mark reveal" id="mark">&ldquo;</div>
+        <p class="quote reveal" id="quote"></p>
+        <p class="author reveal" id="author"></p>
+    </main>
+
+    <button class="info-btn" id="infoBtn" type="button" aria-label="О сайте" aria-expanded="false" aria-controls="popover">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.25" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="10" cy="6.4" r="1.05" fill="currentColor"/>
+            <line x1="10" y1="9.4" x2="10" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+    </button>
+
+    <div class="popover" id="popover" role="dialog" aria-labelledby="popTitle">
+        <h2 id="popTitle">Цитата дня</h2>
+        <p class="pop-date" id="popDate"></p>
+        <p class="pop-text">На этом сайте мы каждый день публикуем одну цитату для вдохновения и размышления</p>
+    </div>
+
+    <script>
+        const quotes = [
+            { text: "Тот, у кого есть зачем жить, вынесет почти любое «как»", author: "Фридрих Ницше" },
+            { text: "Всё, что мы сейчас имеем, — это результат наших мыслей", author: "Будда" },
+            { text: "Единственный способ сделать великую работу — любить то, что ты делаешь", author: "Стив Джобс" },
+            { text: "Счастье не в том, чтобы делать всегда, что хочешь, а в том, чтобы всегда хотеть того, что делаешь", author: "Лев Толстой" },
+            { text: "Мы — это то, что мы постоянно делаем. Совершенство, стало быть, не действие, а привычка", author: "Аристотель" },
+            { text: "Лучшее время посадить дерево было двадцать лет назад. Второе лучшее время — сейчас", author: "Китайская пословица" },
+            { text: "Никогда не отказывайся от мечты, которую ты всё время откладываешь. Время никогда не будет «подходящим»", author: "Наполеон Хилл" },
+            { text: "Проблема в том, что ты думаешь, будто у тебя есть время", author: "Будда" },
+            { text: "Человек находит лишь то, что он сам туда положил", author: "Антуан де Сент-Экзюпери" },
+            { text: "Не бойся совершенства — тебе всё равно его не достичь", author: "Сальвадор Дали" }
+        ];
+
+        // Цитата дня: выбирается детерминированно по дате
+        function dayOfYear(date) {
+            const start = new Date(date.getFullYear(), 0, 0);
+            return Math.floor((date - start) / 86400000);
+        }
+
+        const index = dayOfYear(new Date()) % quotes.length;
+
+        document.getElementById('quote').textContent = quotes[index].text;
+        document.getElementById('author').textContent = '— ' + quotes[index].author;
+
+        const options = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('popDate').textContent = new Date().toLocaleDateString('ru-RU', options);
+
+        // Плавное появление
+        setTimeout(() => {
+            document.querySelectorAll('.reveal').forEach(el => el.classList.add('shown'));
+        }, 60);
+
+        // Информационное окно: наведение мышью на десктопе, клик — на сенсорных
+        const infoBtn = document.getElementById('infoBtn');
+        const popover = document.getElementById('popover');
+
+        function setOpen(open) {
+            popover.classList.toggle('open', open);
+            infoBtn.setAttribute('aria-expanded', open);
+        }
+
+        if (window.matchMedia('(hover: hover)').matches) {
+            infoBtn.addEventListener('mouseenter', () => setOpen(true));
+            infoBtn.addEventListener('mouseleave', () => setOpen(false));
+            // Окно не закрывается, пока курсор находится на нём самом
+            popover.addEventListener('mouseenter', () => setOpen(true));
+            popover.addEventListener('mouseleave', () => setOpen(false));
+        }
+
+        infoBtn.addEventListener('click', () => {
+            setOpen(!popover.classList.contains('open'));
+        });
+
+        document.addEventListener('click', (event) => {
+            if (popover.classList.contains('open') &&
+                !popover.contains(event.target) &&
+                !infoBtn.contains(event.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && popover.classList.contains('open')) {
+                setOpen(false);
+                infoBtn.focus();
+            }
+        });
+    </script>
+</body>
+</html>
