@@ -237,19 +237,36 @@
         <p class="pop-text">На этом сайте мы каждый день публикуем одну цитату для вдохновения и размышления</p>
     </div>
 
+    <script src="quotes.js"></script>
     <script>
-        const quotes = [
-            { text: "Тот, у кого есть зачем жить, вынесет почти любое «как»", author: "Фридрих Ницше" },
-            { text: "Всё, что мы сейчас имеем, — это результат наших мыслей", author: "Будда" },
-            { text: "Единственный способ сделать великую работу — любить то, что ты делаешь", author: "Стив Джобс" },
-            { text: "Счастье не в том, чтобы делать всегда, что хочешь, а в том, чтобы всегда хотеть того, что делаешь", author: "Лев Толстой" },
-            { text: "Мы — это то, что мы постоянно делаем. Совершенство, стало быть, не действие, а привычка", author: "Аристотель" },
-            { text: "Лучшее время посадить дерево было двадцать лет назад. Второе лучшее время — сейчас", author: "Китайская пословица" },
-            { text: "Никогда не отказывайся от мечты, которую ты всё время откладываешь. Время никогда не будет «подходящим»", author: "Наполеон Хилл" },
-            { text: "Проблема в том, что ты думаешь, будто у тебя есть время", author: "Будда" },
-            { text: "Человек находит лишь то, что он сам туда положил", author: "Антуан де Сент-Экзюпери" },
-            { text: "Не бойся совершенства — тебе всё равно его не достичь", author: "Сальвадор Дали" }
-        ];
+        // Чередуем тематики: на каждый день берём цитату так,
+        // чтобы соседние календарные дни не повторяли одну тему
+        function interleaveByTheme(items) {
+            const remaining = new Map();
+            for (const item of items) {
+                if (!remaining.has(item.theme)) remaining.set(item.theme, []);
+                remaining.get(item.theme).push(item);
+            }
+            const ordered = [];
+            let lastTheme = null;
+            while (ordered.length < items.length) {
+                let bestTheme = null;
+                for (const [theme, list] of remaining) {
+                    if (theme === lastTheme || list.length === 0) continue;
+                    if (bestTheme === null || list.length > remaining.get(bestTheme).length) bestTheme = theme;
+                }
+                if (bestTheme === null) {
+                    for (const [theme, list] of remaining) {
+                        if (list.length > 0) { bestTheme = theme; break; }
+                    }
+                }
+                ordered.push(remaining.get(bestTheme).shift());
+                lastTheme = bestTheme;
+            }
+            return ordered;
+        }
+
+        const quotes = interleaveByTheme(window.QUOTES);
 
         // Цитата дня: выбирается детерминированно по дате
         function dayOfYear(date) {
