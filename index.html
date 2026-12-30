@@ -213,6 +213,19 @@
             margin-top: 16px;
         }
 
+        .popover .pop-admin {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--lavender-strong);
+            margin-top: 12px;
+            text-decoration: none;
+        }
+
+        .popover .pop-admin:hover {
+            text-decoration: underline;
+        }
+
         @media (min-width: 640px) {
             .popover {
                 top: 84px;
@@ -240,6 +253,7 @@
         <h2 id="popTitle">Цитата дня</h2>
         <p class="pop-date" id="popDate"></p>
         <p class="pop-text">На этом сайте мы каждый день публикуем одну цитату для вдохновения и размышления</p>
+        <a class="pop-admin" href="admin.html">Администрирование →</a>
     </div>
 
     <script src="quotes.js"></script>
@@ -271,7 +285,19 @@
             return ordered;
         }
 
-        const quotes = interleaveByTheme(window.QUOTES);
+        // Локальные правки из административной панели (admin.html) имеют приоритет
+        function loadQuotes() {
+            try {
+                const raw = localStorage.getItem('qod_admin_quotes_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length) return parsed;
+                }
+            } catch (e) { /* повреждённые данные — берём исходный набор */ }
+            return window.QUOTES;
+        }
+
+        const quotes = interleaveByTheme(loadQuotes());
 
         // Цитата дня: выбирается детерминированно по дате
         function dayOfYear(date) {
