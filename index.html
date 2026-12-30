@@ -23,9 +23,11 @@
 
         body {
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
+            overflow-x: hidden;
             font-family: Georgia, 'Times New Roman', serif;
             background:
                 radial-gradient(
@@ -52,9 +54,10 @@
         }
 
         .card {
+            position: relative;
             max-width: 896px;
             width: 100%;
-            padding: 80px 24px;
+            padding: 48px 20px;
             text-align: center;
         }
 
@@ -101,9 +104,11 @@
         }
 
         @media (min-width: 640px) {
+            body {
+                align-items: center;
+            }
             .card {
-                padding-left: 40px;
-                padding-right: 40px;
+                padding: 80px 40px;
             }
             .mark {
                 font-size: 112px;
@@ -286,6 +291,28 @@
         setTimeout(() => {
             document.querySelectorAll('.reveal').forEach(el => el.classList.add('shown'));
         }, 60);
+
+        // Позиционируем карточку так, чтобы последняя строка цитаты
+        // оказывалась на уровне центра экрана (на мобильных — чуть выше)
+        const card = document.querySelector('.card');
+        const quoteEl = document.getElementById('quote');
+
+        function positionCard() {
+            card.style.transform = '';
+            const cardTop = card.getBoundingClientRect().top;
+            const quoteBottom = quoteEl.offsetTop + quoteEl.offsetHeight;
+            const isMobile = window.innerWidth < 640;
+            const targetY = window.innerHeight * (isMobile ? 0.44 : 0.5);
+            const shift = targetY - (cardTop + quoteBottom);
+            card.style.transform = 'translateY(' + Math.round(shift) + 'px)';
+        }
+
+        positionCard();
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(positionCard);
+        }
+        window.addEventListener('resize', positionCard);
+        setTimeout(positionCard, 1300); // после завершения анимации появления
 
         // Информационное окно: наведение мышью на десктопе, клик — на сенсорных
         const infoBtn = document.getElementById('infoBtn');
